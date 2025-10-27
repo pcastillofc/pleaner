@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Generador de IA en Google Sites</title>
+    <style>
+        /* CSS básico para la interfaz */
+        body { font-family: Arial, sans-serif; margin: 10px; background-color: white; }
+        .container { padding: 15px; border: 1px solid #ccc; border-radius: 8px; }
+        input[type="text"] { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        button { background-color: #4285f4; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background-color: #3367d6; }
+        #resultado { margin-top: 15px; padding: 10px; border-top: 1px solid #eee; white-space: pre-wrap; }
+        #resultado p { margin: 10px 0; line-height: 1.6; } /* Estilo para los párrafos generados */
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🔍 Buscador de Personajes Famosos con IA</h1>
+        
+        <input type="text" id="personajeInput" placeholder="Ej: Albert Einstein">
+        <button onclick="generarInformacion()">Generar Información</button>
+        
+        <div id="resultado">La información generada aparecerá aquí...</div>
+    </div>
+
+    <script>
+        async function generarInformacion() {
+            const personaje = document.getElementById('personajeInput').value;
+            const resultadoDiv = document.getElementById('resultado');
+
+            if (!personaje) {
+                resultadoDiv.innerHTML = "🛑 Por favor, introduce el nombre de un personaje.";
+                return;
+            }
+
+            resultadoDiv.innerHTML = "⏳ Generando información sobre " + personaje + "...";
+
+            // ⚠️ 1. CAMBIA ESTA URL! 
+            // Usa 'http://127.0.0.1:5000/api/generar' para pruebas locales
+            // Usa 'https://TU_URL_DE_CLOUD_RUN/api/generar' para la versión en Google Sites
+            const publicUrl = 'https://mi-generador-ia-230061543251.us-central1.run.app'; 
+            
+            try {
+                const response = await fetch(publicUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ personaje: personaje })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(`Error del servidor: ${response.status} - ${errorData.error}`);
+                }
+
+                const data = await response.json();
+                
+                // Formatea los párrafos para que se vean bien en HTML
+                const parrafosFormateados = data.texto.split('\n\n').map(p => `<p>${p}</p>`).join('');
+                resultadoDiv.innerHTML = parrafosFormateados; 
+
+            } catch (error) {
+                console.error("Error al generar la información:", error);
+                resultadoDiv.innerHTML = `❌ Error al contactar al servidor: ${error.message}`;
+            }
+        }
+    </script>
+
+</body>
+</html>
